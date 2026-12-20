@@ -1,0 +1,117 @@
+# Phonemic: .NET 10 / Avalonia tray app published as a self-contained folder,
+# with a sidecar DirectShow virtual-camera DLL registered per-user under HKCU.
+# Manifest lives in examples/phonemic; source points at the real workspace project.
+schema = 1
+
+[app]
+id = "mgiv.Phonemic"
+name = "Phonemic"
+version = "2.2.0"
+publisher = "mgiv"
+description = "Phone microphone, rear camera, call recording and virtual camera for your PC"
+kind = "tray"
+launch = "Phonemic.exe"
+# Phonemic has no --quit argument yet; quitting is via its tray menu. Add one
+# (or an IPC quit endpoint) and declare quit = ["--quit"] to enable graceful updates.
+# data_dirs are never removed by uninstall unless --purge is passed.
+data_dirs = [
+  '{documents}\Phonemic',
+  '{appdata}\Phonemic',
+]
+
+[source]
+root = "../../../../phone/phoneMic"
+# Building requires the .NET SDK plus native\build.ps1 for the virtual camera DLL;
+# run those from the project (or add a wrapper script here) before publishing.
+# build = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "dashboard\publish.ps1"]
+
+# The published folder contains Phonemic.exe plus hundreds of managed/native sidecars.
+# *.pdb files are excluded automatically for folder/glob payloads.
+[[payload]]
+from = "dashboard/dist/Phonemic"
+to = "."
+
+[windows]
+scope = "user"
+start_menu = true
+start_menu_name = "Phonemic"
+aumid = "mgiv.Phonemic"
+console = "auto"
+arch = "x64"
+
+# Optional Private-LAN allow rule for the phone-facing server. Remove this table
+# if you do not want an elevated firewall step.
+# [[windows.firewall]]
+# name = "Phonemic-LAN-TCP-8765"
+# direction = "inbound"
+# protocol = "tcp"
+# ports = [8765]
+# profile = "private"
+# description = "Phonemic phone microphone/camera server on private LANs"
+
+# Per-user DirectShow virtual-camera registration, mirroring
+# dashboard/Server/VirtualCameraRegistry.cs. Phonemic registers itself while
+# running; declaring the same values here lets app-publish install, verify and
+# remove them declaratively (even while the app is stopped).
+[[windows.registry]]
+key = 'Software\Classes\CLSID\{7C5D2A90-2D7E-4B44-9E8A-5F4B6C3D2A10}'
+value = ""
+data = "Phonemic Virtual Camera"
+type = "string"
+
+[[windows.registry]]
+key = 'Software\Classes\CLSID\{7C5D2A90-2D7E-4B44-9E8A-5F4B6C3D2A10}\InprocServer32'
+value = ""
+data = '{appdir}\PhonemicFilter64.dll'
+type = "string"
+
+[[windows.registry]]
+key = 'Software\Classes\CLSID\{7C5D2A90-2D7E-4B44-9E8A-5F4B6C3D2A10}\InprocServer32'
+value = "ThreadingModel"
+data = "Both"
+type = "string"
+
+[[windows.registry]]
+key = 'Software\Classes\CLSID\{7C5D2A90-2D7E-4B44-9E8A-5F4B6C3D2A11}'
+value = ""
+data = "Phonemic Virtual Camera Configuration"
+type = "string"
+
+[[windows.registry]]
+key = 'Software\Classes\CLSID\{7C5D2A90-2D7E-4B44-9E8A-5F4B6C3D2A11}\InprocServer32'
+value = ""
+data = '{appdir}\PhonemicFilter64.dll'
+type = "string"
+
+[[windows.registry]]
+key = 'Software\Classes\CLSID\{7C5D2A90-2D7E-4B44-9E8A-5F4B6C3D2A11}\InprocServer32'
+value = "ThreadingModel"
+data = "Both"
+type = "string"
+
+[[windows.registry]]
+key = 'Software\Classes\CLSID\{860BB310-5D01-11D0-BD3B-00A0C911CE86}\Instance\{7C5D2A90-2D7E-4B44-9E8A-5F4B6C3D2A10}'
+value = ""
+data = "Phonemic Virtual Camera"
+type = "string"
+
+[[windows.registry]]
+key = 'Software\Classes\CLSID\{860BB310-5D01-11D0-BD3B-00A0C911CE86}\Instance\{7C5D2A90-2D7E-4B44-9E8A-5F4B6C3D2A10}'
+value = "CLSID"
+data = "{7C5D2A90-2D7E-4B44-9E8A-5F4B6C3D2A10}"
+type = "string"
+
+[[windows.registry]]
+key = 'Software\Classes\CLSID\{860BB310-5D01-11D0-BD3B-00A0C911CE86}\Instance\{7C5D2A90-2D7E-4B44-9E8A-5F4B6C3D2A10}'
+value = "FriendlyName"
+data = "Phonemic Virtual Camera"
+type = "string"
+
+[[windows.registry]]
+key = 'Software\Classes\CLSID\{860BB310-5D01-11D0-BD3B-00A0C911CE86}\Instance\{7C5D2A90-2D7E-4B44-9E8A-5F4B6C3D2A10}'
+value = "DevicePath"
+data = "phonemic:0"
+type = "string"
+
+[verify]
+smoke_timeout_ms = 8000

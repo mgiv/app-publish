@@ -1,0 +1,36 @@
+# Electron (electron-builder --dir) or Tauri unpacked folder layout.
+# Copy this file to the project root. Placeholders use a generic "MyApp" name.
+schema = 1
+
+[app]
+id = "com.example.myapp"
+name = "MyApp"
+version = "1.0.0"
+publisher = "Example"
+description = "Example Electron desktop app"
+kind = "gui"
+launch = "MyApp.exe"
+icon = "build/icon.ico"   # generate/validate with: app-publish icon build --from build/icon.png --out build/icon.ico
+
+[source]
+root = "."
+# build = ["npm", "run", "dist"]   # electron-builder --dir or tauri build
+
+[[payload]]
+from = "dist/win-unpacked"   # or src-tauri/target/release for Tauri
+to = "."
+exclude = ["*.pdb", "*.log", "LICENSES.chromium.html"]
+
+[[payload]]
+from = "build/icon.ico"
+to = "icon.ico"
+
+[windows]
+start_menu = true
+start_menu_name = "MyApp"
+shortcut_icon = "icon.ico"
+aumid = "com.example.myapp"
+console = "auto"
+
+[verify]
+smoke_timeout_ms = 10000

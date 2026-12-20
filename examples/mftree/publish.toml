@@ -1,0 +1,46 @@
+# MFTree: single Rust + Rune GUI executable (ntfs storage analyser).
+# Manifest lives in examples/mftree; source points at the real workspace project.
+schema = 1
+
+[app]
+id = "mgiv.MFTree"
+name = "MFTree"
+version = "0.1.0"
+publisher = "mgiv"
+description = "Fast NTFS storage analyser"
+homepage = ""
+license = "MIT"
+kind = "gui"
+launch = "mftree.exe"
+icon = "assets/mftree.ico"
+
+[source]
+root = "../../../mftree"
+build = ["cargo", "build", "--release", "--locked", "--bin", "mftree"]
+
+[[payload]]
+from = "target/release/mftree.exe"
+to = "mftree.exe"
+
+[[payload]]
+from = "assets/mftree.ico"
+to = "mftree.ico"
+
+[windows]
+scope = "user"
+start_menu = true
+start_menu_name = "MFTree"
+shortcut_icon = "mftree.ico"
+aumid = "mgiv.MFTree"
+# MFTree is a console-subsystem exe that detaches its console for GUI launches
+# (hybrid). "hybrid" accepts the console subsystem without the subsystem warning.
+console = "hybrid"
+arch = "x64"
+
+[verify]
+# A plain GUI launch asks for UAC so MFTree can read the NTFS MFT. The smoke test cannot
+# answer a UAC prompt, so launch the unelevated directory-walk fallback instead.
+smoke_args = ["--no-elevate"]
+smoke_timeout_ms = 6000
+# Assert the Rune main window (ignores helper windows such as 'Rune Event Target').
+smoke_window_title = "MFTree"

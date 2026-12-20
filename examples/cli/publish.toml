@@ -1,0 +1,30 @@
+# Minimal single-exe CLI tool (any compiled language).
+# Copy this file to the project root. Placeholder names: hello.
+schema = 1
+
+[app]
+id = "org.example.hello"
+name = "hello"
+version = "0.1.0"
+publisher = "Example"
+description = "Example hello CLI"
+kind = "cli"
+launch = "hello.exe"
+
+[source]
+root = "."
+# build = ["cargo", "build", "--release", "--locked", "--bin", "hello"]
+
+[[payload]]
+from = "target/release/hello.exe"
+to = "hello.exe"
+
+[windows]
+scope = "user"
+start_menu = false
+add_to_path = true
+
+[verify]
+smoke_args = ["--version"]
+expect_exit = true
+smoke_timeout_ms = 10000

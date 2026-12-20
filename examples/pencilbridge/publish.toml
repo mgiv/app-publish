@@ -1,0 +1,57 @@
+# PencilBridge: Rust + Rune window/tray app with a Private-LAN tablet server.
+# Manifest lives in examples/pencilbridge; source points at the real workspace project.
+schema = 1
+
+[app]
+id = "mgiv.PencilBridge"
+name = "PencilBridge"
+version = "0.1.0"
+publisher = "mgiv"
+description = "Use an iPad + Apple Pencil as a LAN drawing tablet"
+homepage = ""
+license = "MIT"
+kind = "gui"
+launch = "pencilbridge.exe"
+icon = "assets/icon.ico"
+# PencilBridge's tray Quit is UI-only today. Once it accepts a CLI/IPC quit hook,
+# declare it here so updates can ask the running tray app to exit cleanly:
+#   quit = { args = ["--quit"], timeout_secs = 8 }
+# Until then the publisher refuses to kill it unless you pass --force, and never
+# matches processes by bare name.
+
+[source]
+root = "../../../pencilbridge"
+build = ["cargo", "build", "--release", "--locked", "--bin", "pencilbridge"]
+
+[[payload]]
+from = "target/release/pencilbridge.exe"
+to = "pencilbridge.exe"
+
+[[payload]]
+from = "assets/icon.ico"
+to = "icon.ico"
+
+[windows]
+scope = "user"
+start_menu = true
+start_menu_name = "PencilBridge"
+shortcut_icon = "icon.ico"
+aumid = "mgiv.PencilBridge"
+console = "auto"   # release build is built with windows subsystem = "windows"
+arch = "x64"
+
+# Inbound allow rules scoped to the installed executable and Private profile.
+# This is an elevated capability: plan/install will report needs_elevation; use
+# --elevate (gsudo/UAC) to apply, or --skip-elevated to install per-user only.
+# app-publish also removes Windows-created "Block" rules for the exact exe path.
+[[windows.firewall]]
+name = "PencilBridge-LAN-TCP-8770"
+display_name = "PencilBridge LAN (TCP 8770, 8771)"
+direction = "inbound"
+protocol = "tcp"
+ports = [8770, 8771]
+profile = "private"
+description = "PencilBridge iPad tablet server on private LANs"
+
+[verify]
+smoke_timeout_ms = 6000

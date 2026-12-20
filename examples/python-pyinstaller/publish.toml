@@ -1,0 +1,31 @@
+# PyInstaller --onedir CLI tool (folder payload, PATH entry, exit-based smoke test).
+# Copy this file to the project root. Placeholder names: MyTool / mytool.
+schema = 1
+
+[app]
+id = "org.example.mytool"
+name = "MyTool"
+version = "0.1.0"
+publisher = "Example"
+description = "Example PyInstaller CLI tool"
+kind = "cli"
+launch = "mytool.exe"
+
+[source]
+root = "."
+# build = ["pyinstaller", "--noconfirm", "--clean", "mytool.spec"]
+
+[[payload]]
+from = "dist/MyTool"   # PyInstaller --onedir output folder (contains mytool.exe + _internal)
+to = "."
+exclude = ["*.pdb"]
+
+[windows]
+scope = "user"
+start_menu = false   # CLI tool: no Start Menu shortcut by default
+add_to_path = true   # adds %LOCALAPPDATA%\Programs\org.example.mytool\app to user PATH
+
+[verify]
+smoke_args = ["--version"]
+expect_exit = true
+smoke_timeout_ms = 15000
