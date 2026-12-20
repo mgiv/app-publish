@@ -5,7 +5,7 @@ schema = 1
 [app]
 id = "mgiv.MFTree"
 name = "MFTree"
-version = "0.1.0"
+version = "0.2.0"
 publisher = "mgiv"
 description = "Fast NTFS storage analyser"
 homepage = ""
