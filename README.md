@@ -222,3 +222,7 @@ locks, smoke window ordering/title assertions and CLI envelopes. Tests require P
 Windows PowerShell 5.1.
 
 Layout: `src/app_publish/` (implementation), `tests/`, `examples/`, `docs/`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
